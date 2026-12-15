@@ -40,6 +40,9 @@ h2.sec small{font:500 14px Nunito,sans-serif;color:var(--mute)}
 .juego b{font:700 21px/1.1 Fredoka,sans-serif;display:block}
 .juego small{display:block;color:#dfe3ee;font-size:14px;margin-top:2px}
 .juego .vivos{color:var(--good);font-weight:800;margin-top:4px}
+.juego .nueva{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#ffd23f;color:#2a2000;font-weight:800;font-size:13px;box-shadow:0 2px 0 #8a6d00,0 0 14px #ffd23f80;animation:brilla 2s ease-in-out infinite}
+@keyframes brilla{50%{box-shadow:0 2px 0 #8a6d00,0 0 4px #ffd23f40}}
+@media(prefers-reduced-motion:reduce){.juego .nueva{animation:none}}
 .juego .ir{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--acc);color:#062033;font-weight:800}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;font-weight:800}
 .btn:hover{background:#ffffff24}
@@ -106,21 +109,21 @@ dialog h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0 0 10px}
 
 <script src="supabase-config.js?v=1"></script>
 <script src="avatar.js?v=1"></script>
-<script src="cuenta.js?v=15"></script>
+<script src="cuenta.js?v=16"></script>
 <script>
 'use strict';
-const APP_VERSION='1';
+const APP_VERSION='2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JUEGOS=[
   {k:'monstruos',ruta:'monstruos-closet',nombre:'Monstruos del Clóset',txt:'Quédate con el monstruo más fuerte hasta el final de la ronda.',c:'#4a3a7a'},
   {k:'tercia',ruta:'tercia',nombre:'Tercia',txt:'Cartas de memoria: junta tercias antes que los demás.',c:'#165a8a'},
   {k:'tuercas',ruta:'tuercas',nombre:'Tuercas',txt:'Arma tu robot con cuatro piezas sanas antes que los demás.',c:'#3a4a5c'}];
-let vivos={};
+let vivos={},nuevas={};
 
 function pintarJuegos(){
   $('juegos').innerHTML=JUEGOS.map(j=>{const n=vivos[j.k]||0;
-    return `<a class="juego" style="--c:${j.c}" href="../${j.ruta}/"><img src="../${j.ruta}/icons/icon-192.png" alt="" width="72" height="72"><div><b>${esc(j.nombre)}</b><small>${esc(j.txt)}</small>${n?`<small class="vivos">● ${n} ${n===1?'amigo jugando':'amigos jugando'}</small>`:''}</div><span class="ir">Jugar</span></a>`;}).join('');
+    return `<a class="juego" style="--c:${j.c}" href="../${j.ruta}/"><img src="../${j.ruta}/icons/icon-192.png" alt="" width="72" height="72"><div><b>${esc(j.nombre)}</b><small>${esc(j.txt)}</small>${n?`<small class="vivos">● ${n} ${n===1?'amigo jugando':'amigos jugando'}</small>`:''}${nuevas[j.k]?`<span class="nueva">✨ Nueva versión ${nuevas[j.k]} · ábrelo para actualizar</span>`:''}</div><span class="ir">Jugar</span></a>`;}).join('');
 }
 function pintarYo(){
   const c=Juegos.cuenta(),A=window.Avatar;
@@ -150,6 +153,15 @@ async function pintarGlobal(){
       return `<li class="${c&&x.jugador===c.id?'mio':''}"><span class="p">${x.puesto?x.puesto+'.º':'–'}</span>${cab}<span class="n">${esc(x.nombre)}<small>${x.juegos?`${x.juegos} ${x.juegos===1?'juego':'juegos'} · ${x.victorias} de ${x.partidas} ganadas`:'provisional'}</small></span><span class="e">${i} ${x.elo}</span></li>`;}).join('');
   }catch(e){ol.innerHTML=`<li><span class="hint">No se pudo cargar el ranking: ${esc(e.message)}</span></li>`;}
 }
+// versión publicada de cada juego (la de su sw.js) contra la que tiene este celular (la guarda el juego al abrirse)
+async function versiones(){
+  await Promise.all(JUEGOS.map(async j=>{
+    try{const t=await (await fetch(`../${j.ruta}/sw.js`,{cache:'no-store'})).text(),m=/-v(\d+)'/.exec(t);
+      let mia=null;try{mia=JSON.parse(localStorage.getItem('juegos-version-'+j.k)||'null');}catch(e){}
+      nuevas[j.k]=m&&mia!=null&&+m[1]>+mia?m[1]:null;}catch(e){}
+  }));
+  pintarJuegos();
+}
 function refrescar(){pintarYo();amigosJugando();pintarGlobal();}
 
 $('hRank').onclick=()=>Juegos.abrir('ranking','global');
@@ -161,7 +173,8 @@ $('hAcct').onclick=()=>Juegos.abrir('cuenta');
 $('hFriends').onclick=()=>Juegos.abrir('amigos');
 $('hInbox').onclick=()=>Juegos.abrir('buzon');
 window.addEventListener('juegos-avatar',pintarYo);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)amigosJugando();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){amigosJugando();versiones();}});
+window.addEventListener('pageshow',versiones);
 setInterval(()=>{if(!document.hidden)amigosJugando();},60000);
 $('hVer').textContent='Versión '+APP_VERSION;
 pintarJuegos();

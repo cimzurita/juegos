@@ -13,7 +13,7 @@ const MAX_LOCAL = 30;
 // cada nombre se vuelve un correo interno (nunca se manda nada a esa dirección)
 const DOMINIO = 'jugadores.cimzurita.github.io';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-let J = null;                            // opciones del juego: {juego, verRepeticion, alCambiar, boton, botonAmigos, botonBuzon, nombre, modo, sala, unirse}
+let J = null;                            // opciones del juego: {juego, version, verRepeticion, alCambiar, boton, botonAmigos, botonBuzon, nombre, modo, sala, unirse}
 // los juegos que comparten jugadores y amigos; «ruta» es su carpeta en GitHub Pages
 const JUEGOS = { monstruos: { nombre: 'Monstruos del Clóset', ruta: 'monstruos-closet' }, tercia: { nombre: 'Tercia', ruta: 'tercia' }, tuercas: { nombre: 'Tuercas', ruta: 'tuercas' } };
 let ses = leer(SES);
@@ -1434,6 +1434,8 @@ function opcionesPeer() { return ice && ice.hasta > Date.now() ? { config: { ice
 /* ---------- inicio ---------- */
 function init(o) {
   J = o;
+  // la versión que tiene este celular de cada juego: la página central avisa cuando hay una más nueva
+  if (J.juego && J.version) escribir('juegos-version-' + J.juego, String(J.version));
   montar();
   pintarBoton();
   revisarCuenta().then(subirPendientes);

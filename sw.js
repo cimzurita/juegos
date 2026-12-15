@@ -1,7 +1,7 @@
 // Página central de los juegos: abre sin conexión.
 // Cambia VERSION cada vez que publiques una versión nueva para que los celulares la descarguen,
 // y también APP_VERSION en index.html (es la que se ve en la pantalla de inicio).
-const VERSION = 'juegos-v1';
+const VERSION = 'juegos-v2';
 const SHELL = [
   './',
   './index.html',
