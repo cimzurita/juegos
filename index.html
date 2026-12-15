@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juegos</title>
+<meta name="theme-color" content="#12141c">
+<meta name="description" content="Monstruos del Clóset, Tercia y Tuercas: tus juegos, amigos, partidas y ranking en un solo lugar.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE the lobby of three small card games played with the same friends
+   PICTURE you, your three games as big cards, then what is happening: friends, mailbox, ranking, last games
+   COLOUR night-blue room, each game keeps its own colour on its card, sky-blue accent for actions
+   TYPE Fredoka for titles + Nunito for text, as in the games */
+:root{color-scheme:dark;--bg:#12141c;--felt:#1d2232;--felt2:#0a0b10;--ink:#eef1f7;--mute:#a7aec0;--acc:#8fd3ff;--bad:#ff6b5b;--good:#5fd39a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--bg) 60%,var(--felt2));background-attachment:fixed;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:760px;margin:0 auto;padding:14px max(14px,3vw) 24px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;gap:12px}
+header h1{font:700 30px/1 Fredoka,sans-serif;margin:0;flex:1;letter-spacing:-.02em}
+.yo{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 6px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff14;font-weight:800;text-decoration:none}
+.yo svg{width:40px;height:40px}
+h2.sec{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+h2.sec small{font:500 14px Nunito,sans-serif;color:var(--mute)}
+.juegos{display:grid;gap:12px}
+.juego{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(135deg,var(--c),#0000 140%);border:1px solid #ffffff22;text-decoration:none;color:inherit}
+.juego img{width:72px;height:72px;border-radius:16px}
+.juego b{font:700 21px/1.1 Fredoka,sans-serif;display:block}
+.juego small{display:block;color:#dfe3ee;font-size:14px;margin-top:2px}
+.juego .vivos{color:var(--good);font-weight:800;margin-top:4px}
+.juego .ir{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--acc);color:#062033;font-weight:800}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;font-weight:800}
+.btn:hover{background:#ffffff24}
+.btn.pri{background:var(--acc);color:#062033;border-color:var(--acc)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu .btn{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
+.menu .btn .i{font-size:22px}
+.panel{padding:14px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1a}
+.top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.top li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px}
+.top li.mio{background:#8fd3ff1f}
+.top .p{width:2.2em;font:700 18px Fredoka,sans-serif;color:var(--mute);text-align:center}
+.top .n{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .n small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.top .e{font:700 18px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.panel .pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint{display:block;color:var(--mute);font-size:14px}
+.ver{color:var(--mute);font-size:13px;text-align:center}
+/* lo que usan las ventanas de cuenta.js */
+dialog{border:0;border-radius:18px;background:#1c2133;color:var(--ink);padding:20px;max-width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#000a}
+dialog h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0 0 10px}
+.opts{display:grid;gap:12px;margin:12px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;min-width:52px;border-radius:10px;border:1px solid #ffffff30;background:#ffffff10;font-weight:800;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#062033;border-color:var(--acc)}
+.seg+small,.opts small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.err{color:var(--bad);font-weight:800;margin:6px 0 0;min-height:1.4em}
+.txt{width:100%;min-height:44px;border-radius:12px;border:1px solid #ffffff40;background:#00000040;color:var(--ink);padding:0 12px;font:inherit}
+@media (max-width:420px){.juego{grid-template-columns:56px 1fr}.juego img{width:56px;height:56px}.juego .ir{grid-column:1/-1;justify-content:center}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Juegos</h1>
+    <button class="yo" id="hAcct">👤 Entrar</button>
+  </header>
+
+  <section aria-labelledby="tJuegos">
+    <h2 class="sec" id="tJuegos">Elige un juego</h2>
+    <div class="juegos" id="juegos"></div>
+  </section>
+
+  <nav class="menu" aria-label="Lo de todos los juegos">
+    <button class="btn" id="hFriends">👥 Amigos</button>
+    <button class="btn" id="hInbox">📬 Buzón</button>
+    <button class="btn" id="hRank"><span class="i">🏆</span>Ranking</button>
+    <button class="btn" id="hGames"><span class="i">🎞️</span>Partidas</button>
+    <button class="btn" id="hPerfil"><span class="i">⭐</span>Perfil y logros</button>
+    <button class="btn" id="hAvatar"><span class="i">🎨</span>Mi avatar</button>
+  </nav>
+
+  <section class="panel" aria-labelledby="tGlobal">
+    <h2 class="sec" id="tGlobal">Ranking global <small id="gTemp"></small></h2>
+    <ol class="top" id="gTop"><li><span class="hint">Cargando…</span></li></ol>
+    <div class="pie"><span class="hint">Promedio del Elo de cada juego donde llevas 5 partidas en línea.</span><button class="btn" id="gTodo">Ver todo</button></div>
+  </section>
+
+  <small class="ver" id="hVer"></small>
+</main>
+
+<script src="supabase-config.js?v=1"></script>
+<script src="avatar.js?v=1"></script>
+<script src="cuenta.js?v=15"></script>
+<script>
+'use strict';
+const APP_VERSION='1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const JUEGOS=[
+  {k:'monstruos',ruta:'monstruos-closet',nombre:'Monstruos del Clóset',txt:'Quédate con el monstruo más fuerte hasta el final de la ronda.',c:'#4a3a7a'},
+  {k:'tercia',ruta:'tercia',nombre:'Tercia',txt:'Cartas de memoria: junta tercias antes que los demás.',c:'#165a8a'},
+  {k:'tuercas',ruta:'tuercas',nombre:'Tuercas',txt:'Arma tu robot con cuatro piezas sanas antes que los demás.',c:'#3a4a5c'}];
+let vivos={};
+
+function pintarJuegos(){
+  $('juegos').innerHTML=JUEGOS.map(j=>{const n=vivos[j.k]||0;
+    return `<a class="juego" style="--c:${j.c}" href="../${j.ruta}/"><img src="../${j.ruta}/icons/icon-192.png" alt="" width="72" height="72"><div><b>${esc(j.nombre)}</b><small>${esc(j.txt)}</small>${n?`<small class="vivos">● ${n} ${n===1?'amigo jugando':'amigos jugando'}</small>`:''}</div><span class="ir">Jugar</span></a>`;}).join('');
+}
+function pintarYo(){
+  const c=Juegos.cuenta(),A=window.Avatar;
+  const r=c&&A?(Juegos.miAvatar()||A.deNombre(c.nombre)):null;
+  $('hAcct').innerHTML=c?`${r?A.dibujar(r,{cabeza:true,tam:40}):'👤'}<span>${esc(c.nombre)}</span>`:'👤 Entrar o crear jugador';
+}
+async function amigosJugando(){
+  vivos={};
+  if(Juegos.configurado&&Juegos.cuenta()){
+    try{const a=await Juegos.rpc('mis_amigos')||[];
+      for(const x of a)if(x.en_linea&&x.juego&&x.relacion!=='recibida'&&x.relacion!=='enviada')vivos[x.juego]=(vivos[x.juego]||0)+1;}catch(e){}
+  }
+  pintarJuegos();
+}
+async function pintarGlobal(){
+  const ol=$('gTop'),c=Juegos.cuenta();
+  $('gTemp').textContent=`temporada ${Juegos.temporada()} · faltan ${Juegos.diasRestantes()} días`;
+  if(!Juegos.configurado){ol.innerHTML='<li><span class="hint">El ranking necesita las cuentas.</span></li>';return;}
+  try{
+    const r=await Juegos.rpc('ranking_global',{p_temporada:null},!!c)||[];
+    if(!r.length){ol.innerHTML='<li><span class="hint">Nadie ha jugado en línea esta temporada. ¡Arma una sala con tus amigos!</span></li>';return;}
+    await Juegos.avatares(r.slice(0,5).map(x=>x.jugador));
+    const mio=c&&r.find(x=>x.jugador===c.id),lista=r.slice(0,5);
+    if(mio&&!lista.includes(mio))lista.push(mio);
+    ol.innerHTML=lista.map(x=>{const[i]=Juegos.division(x.elo),A=window.Avatar;
+      const cab=A?A.dibujar(Juegos.avatarDe(x.jugador,x.nombre),{cabeza:true,tam:36}):'';
+      return `<li class="${c&&x.jugador===c.id?'mio':''}"><span class="p">${x.puesto?x.puesto+'.º':'–'}</span>${cab}<span class="n">${esc(x.nombre)}<small>${x.juegos?`${x.juegos} ${x.juegos===1?'juego':'juegos'} · ${x.victorias} de ${x.partidas} ganadas`:'provisional'}</small></span><span class="e">${i} ${x.elo}</span></li>`;}).join('');
+  }catch(e){ol.innerHTML=`<li><span class="hint">No se pudo cargar el ranking: ${esc(e.message)}</span></li>`;}
+}
+function refrescar(){pintarYo();amigosJugando();pintarGlobal();}
+
+$('hRank').onclick=()=>Juegos.abrir('ranking','global');
+$('gTodo').onclick=()=>Juegos.abrir('ranking','global');
+$('hGames').onclick=()=>Juegos.abrir('partidas');
+$('hPerfil').onclick=()=>Juegos.abrir('perfil');
+$('hAvatar').onclick=()=>Juegos.abrir('avatar');
+$('hAcct').onclick=()=>Juegos.abrir('cuenta');
+$('hFriends').onclick=()=>Juegos.abrir('amigos');
+$('hInbox').onclick=()=>Juegos.abrir('buzon');
+window.addEventListener('juegos-avatar',pintarYo);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)amigosJugando();});
+setInterval(()=>{if(!document.hidden)amigosJugando();},60000);
+$('hVer').textContent='Versión '+APP_VERSION;
+pintarJuegos();
+Juegos.init({juego:null,botonAmigos:'hFriends',botonBuzon:'hInbox',alCambiar:refrescar});
+refrescar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
