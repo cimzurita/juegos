@@ -356,6 +356,7 @@ body.jrep{padding-bottom:120px}
 .javg>b{display:block;font-size:14px;margin-bottom:4px}.javops{display:flex;flex-wrap:wrap;gap:6px}.javops.sub{margin-top:6px;padding-left:10px;border-left:2px solid #ffffff22}
 .jchip{min-height:36px;padding:4px 11px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .jchip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a1405;font-weight:800}
+.jchip.gano{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;border-radius:12px}.jchip.gano small{font-size:11px;color:var(--mute);font-weight:400}.jchip.gano[aria-pressed=true] small{color:#3a2f10}
 .jchip.lock{opacity:.6;border-style:dashed;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;border-radius:12px}.jchip.lock small{font-size:11px;color:var(--mute)}
 .jsw{width:32px;height:32px;border-radius:50%;border:2px solid #ffffff44;cursor:pointer;padding:0;color:var(--ink);background:#ffffff12;font-weight:800}
 .jsw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
@@ -1312,7 +1313,10 @@ async function abrirAvatar() {
     pintarAvatar();
   }
 }
-function chip(on, data, texto, extra = '') { return `<button class="jchip" aria-pressed="${!!on}" ${data}${extra}>${texto}</button>`; }
+function chip(on, data, texto, extra = '') {
+  const m = / class="([^"]*)"/.exec(data); if (m) data = data.replace(m[0], '');
+  return `<button class="jchip${m ? ' ' + m[1] : ''}" aria-pressed="${!!on}" ${data}${extra}>${texto}</button>`;
+}
 function muestras(lista, val, data, nada) {
   return (nada ? `<button class="jsw nada" aria-pressed="${val < 0}" ${data} data-v="-1" aria-label="${esc(nada)}" title="${esc(nada)}">✕</button>` : '')
     + lista.map((c, k) => `<button class="jsw" aria-pressed="${val === k}" ${data} data-v="${k}" style="background:${c}" aria-label="Color ${k + 1}"></button>`).join('');
@@ -1332,8 +1336,10 @@ function pintarAvatar() {
       const sel = r.ro[s], requerido = s === 'torso' || s === 'piernas';
       h += `<div class="javg"><b>${esc(nom)}</b><div class="javops">${requerido ? '' : chip(!sel, `data-jav="item" data-s="${s}" data-id=""`, 'Nada')}${ids.map(id => {
         const it = A.ITEMS[id];
-        if (tiene(id)) return chip(sel && sel.id === id, `data-jav="item" data-s="${s}" data-id="${id}"`, (it.t ? '🏅 ' : '') + esc(it.n));
         const d = P.de[id];
+        // premio ganado: debajo, el logro que lo dio
+        if (tiene(id)) return it.t ? chip(sel && sel.id === id, `data-jav="item" data-s="${s}" data-id="${id}" class="gano" title="Lo ganaste con «${esc(d ? d[1] : '')}»"`, `🏅 ${esc(it.n)}<small>«${esc(d ? d[1] : '')}»${d && d[0] !== 'g' ? ' · ' + esc(JUEGOS[d[0]].nombre) : ''}</small>`)
+          : chip(sel && sel.id === id, `data-jav="item" data-s="${s}" data-id="${id}"`, esc(it.n));
         return `<button class="jchip lock" data-jav="lock" data-id="${id}" title="Se gana con «${esc(d ? d[1] : '')}»">🔒 ${esc(it.n)}<small>«${esc(d ? d[1] : '')}»${d && d[0] !== 'g' ? ' · ' + esc(JUEGOS[d[0]].nombre) : ''}</small></button>`;
       }).join('')}</div>`;
       if (sel) {
@@ -1379,6 +1385,7 @@ function botonAvatar(b) {
     r[c.k] = c.o ? v : +v;
   } else if (q === 'item') {
     const s = b.dataset.s, id = b.dataset.id;
+    ed.nota = '';
     if (!id) delete r.ro[s];
     else {
       const prev = r.ro[s] || {}, it = A.ITEMS[id], q2 = { id };
@@ -1387,7 +1394,9 @@ function botonAvatar(b) {
       r.ro[s] = q2;
       if (A.CRECE[id] && ed.P.premios[id]) r.nv[id] = ed.P.premios[id];
       // la prenda completa tapa a las de arriba y abajo y al revés
-      if (s === 'traje') ed.nota = 'El traje completo va encima de la ropa de arriba y de abajo.';
+      const d = it.t && ed.P.de[id];
+      if (d) ed.nota = `«${it.n}» lo ganaste con el logro «${d[1]}»${d[0] !== 'g' ? ' de ' + JUEGOS[d[0]].nombre : ''}.`;
+      if (s === 'traje') ed.nota = (ed.nota ? ed.nota + ' ' : '') + 'El traje completo va encima de la ropa de arriba y de abajo.';
     }
   } else if (q === 'forma') r.ro[b.dataset.s].f = v;
   else if (q === 'color') r.ro[b.dataset.s].c = +v;
