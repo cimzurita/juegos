@@ -288,6 +288,9 @@ const CSS = `
 .jtab tr.yo td{color:var(--acc);font-weight:800}
 .jtab tr.prov td{opacity:.7}.jtab td small{color:var(--mute);font-weight:400}
 #jRankingBody .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+/* la X de cerrar: arriba a la derecha y siempre a la vista al bajar */
+.jcerrar{position:sticky;top:0;float:right;z-index:3;width:44px;height:44px;margin:-6px -6px 4px 8px;border-radius:50%;border:1px solid #ffffff40;background:#000a;color:var(--ink);font:800 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0008}
+.jcerrar:hover{background:#ffffff26}
 .jlink{background:none;border:0;color:var(--acc);font:inherit;font-weight:800;text-decoration:underline;padding:0;cursor:pointer}
 .jvisor{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#000c;backdrop-filter:blur(6px);border-top:1px solid #ffffff26;padding:8px max(10px,2vw) calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
 .jvisor[hidden]{display:none}
@@ -377,8 +380,7 @@ function montar() {
   <ul class="jlist" id="jBuzonList"></ul><p class="err" id="jBuzonErr" role="alert"></p>
   <p class="hint" style="text-align:left;margin:8px 0 0">Solicitudes de amistad, respuestas e invitaciones a salas, de todos los juegos. Las invitaciones valen 10 minutos.</p>
   <div class="row"><button class="btn" data-ja="ir-amigos">👥 Amigos</button><button class="btn pri" data-jx="cerrar">Cerrar</button></div></dialog>
-<dialog id="jPerfil"><h2 tabindex="-1" autofocus id="jPerfilT">Perfil</h2><div id="jPerfilBody"></div><p class="err" id="jPerfilErr" role="alert"></p>
-  <div class="row"><button class="btn pri" data-jx="cerrar">Cerrar</button></div></dialog>
+<dialog id="jPerfil"><button class="jcerrar" data-jx="cerrar" aria-label="Cerrar perfil">✕</button><h2 tabindex="-1" autofocus id="jPerfilT">Perfil</h2><div id="jPerfilBody"></div><p class="err" id="jPerfilErr" role="alert"></p></dialog>
 <dialog id="jAvatar"><h2 tabindex="-1" autofocus>Mi avatar</h2><div class="javtop" id="jAvatarVista"></div>
   <div id="jAvatarTabs" role="group" aria-label="Qué cambiar"></div><div id="jAvatarBody"></div>
   <p id="jAvatarNota" aria-live="polite"></p><p class="err" id="jAvatarErr" role="alert"></p>
